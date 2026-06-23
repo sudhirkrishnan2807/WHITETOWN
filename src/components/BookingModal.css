@@ -1,0 +1,263 @@
+/* ── Modal backdrop ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 40, 0.72);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: backdropIn 0.25s ease;
+}
+
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Modal box ── */
+.modal {
+  background: var(--white);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  padding: 48px 48px 40px;
+  animation: modalIn 0.3s cubic-bezier(0.34, 1.1, 0.64, 1);
+  scrollbar-width: thin;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+/* ── Close button ── */
+.modal__close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: var(--text-muted, #888);
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.modal__close:hover {
+  color: var(--dark, #1a1a1a);
+}
+
+/* ── Header ── */
+.modal__header {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--sand, #e8e0d0);
+}
+
+.modal__title {
+  font-family: var(--font-serif, 'Cormorant Garamond', serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--dark, #1a1a1a);
+  margin-bottom: 6px;
+}
+
+.modal__subtitle {
+  font-size: 13px;
+  color: var(--text-muted, #888);
+  line-height: 1.6;
+}
+
+/* ── Form ── */
+.modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal__form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.modal__form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.modal__form-group--full {
+  grid-column: 1 / -1;
+}
+
+.modal__form-group--half {
+  max-width: 50%;
+}
+
+.modal__form-group label {
+  font-family: var(--font-sans, 'Jost', sans-serif);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted, #888);
+}
+
+.modal__optional {
+  font-size: 9px;
+  color: var(--text-muted, #888);
+  letter-spacing: 0.05em;
+  font-style: italic;
+  text-transform: none;
+}
+
+.modal__form-group input,
+.modal__form-group select,
+.modal__form-group textarea {
+  font-family: var(--font-sans, 'Jost', sans-serif);
+  font-size: 14px;
+  color: var(--dark, #1a1a1a);
+  background: var(--ivory, #faf8f4);
+  border: 1px solid var(--sand, #e8e0d0);
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.25s, background 0.25s;
+  -webkit-appearance: none;
+  border-radius: 0;
+  width: 100%;
+}
+
+.modal__form-group input:focus,
+.modal__form-group select:focus,
+.modal__form-group textarea:focus {
+  border-color: var(--gold, #c9a96e);
+  background: var(--white, #fff);
+}
+
+/* Room select highlighted when pre-filled */
+.modal__form-group select[name="room"]:not([value=""]) {
+  border-color: var(--gold, #c9a96e);
+  color: var(--dark, #1a1a1a);
+  font-weight: 500;
+}
+
+.modal__form-group select {
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23c9a96e' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.modal__form-group textarea {
+  resize: none;
+  line-height: 1.6;
+}
+
+/* ── Submit ── */
+.modal__submit {
+  width: 100%;
+  padding: 15px;
+  background: var(--dark, #1a1a1a);
+  color: var(--white, #fff);
+  border: none;
+  font-family: var(--font-sans, 'Jost', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 4px;
+}
+
+.modal__submit:hover {
+  background: var(--gold, #c9a96e);
+}
+
+.modal__fine-print {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted, #888);
+}
+
+.modal__fine-print a {
+  color: var(--gold, #c9a96e);
+  text-decoration: underline;
+}
+
+/* ── Success state ── */
+.modal__success {
+  text-align: center;
+  padding: 24px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.modal__success-icon {
+  font-size: 48px;
+  margin-bottom: 4px;
+}
+
+.modal__success h3 {
+  font-family: var(--font-serif, serif);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--dark, #1a1a1a);
+}
+
+.modal__success p {
+  font-size: 14px;
+  color: var(--text-muted, #888);
+  line-height: 1.7;
+  max-width: 360px;
+}
+
+.modal__success-note a {
+  color: var(--gold, #c9a96e);
+  text-decoration: underline;
+}
+
+.modal__btn-outline {
+  margin-top: 8px;
+  padding: 11px 28px;
+  background: none;
+  border: 1px solid var(--dark, #1a1a1a);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--dark, #1a1a1a);
+  transition: all 0.25s;
+}
+
+.modal__btn-outline:hover {
+  background: var(--dark, #1a1a1a);
+  color: var(--white, #fff);
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .modal {
+    padding: 36px 22px 32px;
+  }
+  .modal__form-row {
+    grid-template-columns: 1fr;
+  }
+  .modal__form-group--half {
+    max-width: 100%;
+  }
+}

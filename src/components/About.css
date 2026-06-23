@@ -1,0 +1,150 @@
+.about {
+  padding: var(--section-pad);
+  background: var(--ivory);
+  overflow: hidden;
+}
+
+.about__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.about__desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.9;
+  margin-bottom: 18px;
+}
+
+.about__desc strong {
+  color: var(--dark);
+  font-weight: 600;
+}
+
+.about__hosts {
+  margin: 36px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.host-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  background: var(--cream);
+  border-left: 3px solid var(--gold);
+}
+
+.host-card img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.host-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.host-card strong {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--dark);
+}
+
+.host-card span {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.host-note {
+  font-size: 12px !important;
+  color: var(--sage) !important;
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.about__images {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.about__img-main {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+}
+
+.about__img-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.about__img-main:hover img {
+  transform: scale(1.04);
+}
+
+.about__img-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.about__img-small {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+
+.about__img-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.about__img-small:hover img {
+  transform: scale(1.05);
+}
+
+.img-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.55));
+  color: rgba(255,255,255,0.9);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  padding: 20px 14px 10px;
+}
+
+@media (max-width: 1024px) {
+  .about__inner {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .about__images {
+    padding-top: 0;
+    order: -1;
+  }
+
+  .about__img-main {
+    aspect-ratio: 16/9;
+  }
+}
