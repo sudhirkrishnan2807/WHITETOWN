@@ -1,33 +1,27 @@
+import { useEffect, useState } from 'react'
 import './Rooms.css'
-
-const rooms = [
-  {
-    id: 1,
-    value: 'couple',
-    name: 'The Couple Room',
-    price: '₹2,000',
-    guests: '2 Guests',
-    bed: '1 Bed',
-    img: 'room1.JPG',
-    features: ['1 Double Bed', 'Private Bath', 'AC + Fan', 'Free WiFi', 'Breakfast Included'],
-    desc: 'A cosy, comfortable room for two — whitewashed walls, terracotta floors and natural light. Perfect for couples or solo travellers wanting a peaceful retreat in the heart of White Town.',
-    note: 'Ideal for couples & solo travellers',
-  },
-  {
-    id: 2,
-    value: 'family',
-    name: 'The Family Room',
-    price: '₹2,500',
-    guests: '5 Guests',
-    bed: '2 Beds',
-    img: 'room2.JPG',
-    features: ['2 Beds', 'Fits up to 5 Guests', 'Private Bath', 'AC + Fan', 'Free WiFi', 'Breakfast Included'],
-    desc: 'Our spacious family room with two beds — plenty of room for the whole family or a group of friends. A comfortable, welcoming space with everything you need to feel right at home.',
-    note: 'Sleeps up to 5 guests',
-  },
-]
+import { fetchRooms } from '../lib/api'
+import { formatINR } from '../lib/format'
 
 export default function Rooms({ onBook }) {
+  const [rooms, setRooms] = useState([])
+
+  useEffect(() => {
+    fetchRooms()
+      .then(data => setRooms(data.map(r => ({
+        id: r.id,
+        value: r.slug,
+        name: r.name,
+        price: formatINR(r.pricePerNight),
+        guests: `${r.maxGuests} Guests`,
+        bed: r.beds,
+        img: r.images?.[0],
+        features: r.features,
+        desc: r.description,
+      }))))
+      .catch(() => {})
+  }, [])
+
   return (
     <section id="rooms" className="rooms">
       <div className="container">

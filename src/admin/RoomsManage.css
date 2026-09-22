@@ -1,0 +1,243 @@
+.rooms-manage h1 {
+  font-size: 30px;
+  margin-bottom: 24px;
+}
+
+.rooms-manage__form {
+  background: var(--white);
+  padding: 24px;
+  margin-bottom: 32px;
+}
+
+.rooms-manage__form h3 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.rooms-manage__hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.rooms-manage__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.rooms-manage__full {
+  grid-column: 1 / -1;
+}
+
+.rooms-manage__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--charcoal);
+}
+
+.rooms-manage__form input,
+.rooms-manage__form textarea {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--sand);
+}
+
+.rooms-manage__form input:focus,
+.rooms-manage__form textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.rooms-manage__form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.rooms-manage__form-actions button {
+  padding: 12px 28px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--gold);
+  color: var(--white);
+}
+
+.rooms-manage__form-actions button.secondary {
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  color: var(--text-muted);
+}
+
+.rooms-manage__error {
+  color: var(--terracotta);
+}
+
+.rooms-manage__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rooms-manage__card {
+  background: var(--white);
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rooms-manage__card.is-inactive {
+  opacity: 0.5;
+}
+
+.rooms-manage__card-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.rooms-manage__card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rooms-manage__optional {
+  font-weight: 400;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+.rooms-manage__image-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.rooms-manage__image-slot {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.rooms-manage__image-preview {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border: 1px solid var(--sand);
+}
+
+.rooms-manage__cover-badge {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  background: var(--gold);
+  color: var(--white);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+}
+
+.rooms-manage__image-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  color: var(--white);
+  font-size: 10px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rooms-manage__image-remove:hover {
+  background: var(--dark);
+}
+
+.rooms-manage__form input[type="file"] {
+  font-size: 13px;
+  border: none;
+  padding: 0;
+}
+
+.rooms-manage__upload-status {
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.rooms-manage__upload-error {
+  display: block;
+  font-size: 12px;
+  color: var(--terracotta);
+  margin-top: 6px;
+}
+
+.rooms-manage__card h4 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.rooms-manage__card p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.tag {
+  font-size: 10px;
+  background: var(--terracotta);
+  color: var(--white);
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+}
+
+.rooms-manage__card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.rooms-manage__card-actions button {
+  font-size: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.rooms-manage__card-actions button:hover {
+  background: var(--gold);
+  color: var(--white);
+}
+
+.rooms-manage__card-actions button.danger {
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+.rooms-manage__card-actions button.danger:hover {
+  background: var(--terracotta);
+  color: var(--white);
+}
+
+@media (max-width: 700px) {
+  .rooms-manage__grid {
+    grid-template-columns: 1fr;
+  }
+}

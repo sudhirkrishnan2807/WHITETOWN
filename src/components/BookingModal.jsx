@@ -1,52 +1,37 @@
 import { useEffect, useState } from 'react'
 import './BookingModal.css'
-
-const WHATSAPP_NUMBER = '919876543210'
-
-const ROOMS = [
-  { value: 'couple', label: 'The Couple Room – ₹2,000 / night' },
-  { value: 'family', label: 'The Family Room – ₹2,500 / night' },
-]
-
-const ROOM_LABELS = {
-  couple: 'The Couple Room (1 Bed, 2 Guests) – ₹2,000/night',
-  family: 'The Family Room (2 Beds, 5 Guests) – ₹2,500/night',
-}
-
-function buildWhatsAppMessage(form) {
-  const lines = [
-    '🏡 *White Town Homestay – Booking Request*',
-    '',
-    `🏠 *Room:* ${ROOM_LABELS[form.room] || form.room}`,
-    `📅 *Check-in:* ${form.checkin}`,
-    `📅 *Check-out:* ${form.checkout}`,
-    `👥 *Guests:* ${form.guests}`,
-    `👤 *Name:* ${form.name}`,
-    `📧 *Email:* ${form.email}`,
-    form.phone  ? `📱 *Phone:* ${form.phone}`   : null,
-    form.notes  ? `📝 *Notes:* ${form.notes}`   : null,
-  ]
-  return lines.filter(Boolean).join('\n')
-}
+import { fetchRooms, createBooking } from '../lib/api'
+import { formatINR } from '../lib/format'
 
 export default function BookingModal({ isOpen, onClose, selectedRoom }) {
   const [form, setForm] = useState({
     room: selectedRoom || '',
     checkin: '',
+    checkinTime: '',
     checkout: '',
     guests: '1',
     name: '',
     email: '',
     phone: '',
+    address: '',
+    govId: '',
     notes: '',
   })
   const [submitted, setSubmitted] = useState(false)
+  const [rooms, setRooms] = useState([])
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    fetchRooms().then(setRooms).catch(() => {})
+  }, [])
 
   // Sync room whenever modal opens with a new selection
   useEffect(() => {
     if (isOpen) {
       setForm(f => ({ ...f, room: selectedRoom || '' }))
       setSubmitted(false)
+      setError('')
     }
   }, [isOpen, selectedRoom])
 
@@ -65,12 +50,39 @@ export default function BookingModal({ isOpen, onClose, selectedRoom }) {
 
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault()
-    const message = buildWhatsAppMessage(form)
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
-    window.open(url, '_blank', 'noopener,noreferrer')
-    setSubmitted(true)
+    setError('')
+    const room = rooms.find(r => r.slug === form.room)
+    if (!room) {
+      setError('Please select a room.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await createBooking({
+        roomId: room.id,
+        guestName: form.name,
+        guestEmail: form.email,
+        guestPhone: form.phone,
+        guestAddress: form.address,
+        guestGovId: form.govId,
+        checkinDate: form.checkin,
+        checkinTime: form.checkinTime,
+        checkoutDate: form.checkout,
+        guestsCount: form.guests,
+        notes: form.notes,
+      })
+
+      setSubmitted(true)
+    } catch (err) {
+      setError(err.status === 409
+        ? 'Sorry, those dates just got booked for this room. Please pick different dates.'
+        : 'Something went wrong sending your booking. Please try again or contact us directly.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (!isOpen) return null
@@ -85,24 +97,14 @@ export default function BookingModal({ isOpen, onClose, selectedRoom }) {
         {submitted ? (
           <div className="modal__success">
             <div className="modal__success-icon">🙏</div>
-            <h3>Message sent, {form.name}!</h3>
+            <h3>Thank you, {form.name}!</h3>
             <p>
-              Your booking details have been sent to us on WhatsApp. We'll confirm
-              your stay shortly.
-            </p>
-            <p className="modal__success-note">
-              If WhatsApp didn't open,{' '}
-              <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage(form))}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                tap here to send again
-              </a>
+              Your booking request has been received. We'll confirm your stay
+              shortly by email.
             </p>
             <button className="modal__btn-outline" onClick={() => {
               setSubmitted(false)
-              setForm({ room: '', checkin: '', checkout: '', guests: '1', name: '', email: '', phone: '', notes: '' })
+              setForm({ room: '', checkin: '', checkinTime: '', checkout: '', guests: '1', name: '', email: '', phone: '', address: '', govId: '', notes: '' })
             }}>
               Make Another Request
             </button>
@@ -123,8 +125,8 @@ export default function BookingModal({ isOpen, onClose, selectedRoom }) {
                 <label>Room</label>
                 <select name="room" value={form.room} onChange={handleChange} required>
                   <option value="">Select a room…</option>
-                  {ROOMS.map(r => (
-                    <option key={r.value} value={r.value}>{r.label}</option>
+                  {rooms.map(r => (
+                    <option key={r.slug} value={r.slug}>{r.name} – {formatINR(r.pricePerNight)} / night</option>
                   ))}
                 </select>
               </div>
@@ -152,6 +154,17 @@ export default function BookingModal({ isOpen, onClose, selectedRoom }) {
                     min={form.checkin || new Date().toISOString().split('T')[0]}
                   />
                 </div>
+              </div>
+
+              <div className="modal__form-group modal__form-group--half">
+                <label>Expected Check-in Time</label>
+                <input
+                  type="time"
+                  name="checkinTime"
+                  value={form.checkinTime}
+                  onChange={handleChange}
+                  required
+                />
               </div>
 
               <div className="modal__form-group modal__form-group--half">
@@ -200,6 +213,30 @@ export default function BookingModal({ isOpen, onClose, selectedRoom }) {
               </div>
 
               <div className="modal__form-group modal__form-group--full">
+                <label>Address</label>
+                <input
+                  type="text"
+                  name="address"
+                  value={form.address}
+                  onChange={handleChange}
+                  placeholder="Your home address"
+                  required
+                />
+              </div>
+
+              <div className="modal__form-group modal__form-group--full">
+                <label>Government ID Number</label>
+                <input
+                  type="text"
+                  name="govId"
+                  value={form.govId}
+                  onChange={handleChange}
+                  placeholder="Aadhaar / Passport / Driving Licence number"
+                  required
+                />
+              </div>
+
+              <div className="modal__form-group modal__form-group--full">
                 <label>Anything we should know? <span className="modal__optional">(optional)</span></label>
                 <textarea
                   name="notes"
@@ -210,8 +247,10 @@ export default function BookingModal({ isOpen, onClose, selectedRoom }) {
                 />
               </div>
 
-              <button type="submit" className="modal__submit">
-                Send Booking Request →
+              {error && <p className="modal__error">{error}</p>}
+
+              <button type="submit" className="modal__submit" disabled={submitting}>
+                {submitting ? 'Sending…' : 'Send Booking Request →'}
               </button>
 
               <p className="modal__fine-print">

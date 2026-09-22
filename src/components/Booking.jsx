@@ -1,50 +1,67 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './Booking.css'
-
-const WHATSAPP_NUMBER = '919876543210'
-
-const ROOM_LABELS = {
-  couple: 'The Couple Room (1 Bed, 2 Guests) – ₹2,000/night',
-  family: 'The Family Room (2 Beds, 5 Guests) – ₹2,500/night',
-}
-
-function buildWhatsAppMessage(form) {
-  const lines = [
-    '🏡 *White Town Homestay – Booking Request*',
-    '',
-    `🏠 *Room:* ${ROOM_LABELS[form.room] || 'No preference'}`,
-    `📅 *Check-in:* ${form.checkin}`,
-    `📅 *Check-out:* ${form.checkout}`,
-    `👥 *Guests:* ${form.guests}`,
-    `👤 *Name:* ${form.name}`,
-    `📧 *Email:* ${form.email}`,
-    form.phone ? `📱 *Phone:* ${form.phone}` : null,
-    form.notes ? `📝 *Notes:* ${form.notes}` : null,
-  ]
-  return lines.filter(Boolean).join('\n')
-}
+import { fetchRooms, createBooking } from '../lib/api'
+import { formatINR } from '../lib/format'
 
 export default function Booking() {
   const [form, setForm] = useState({
     checkin: '',
+    checkinTime: '',
     checkout: '',
     guests: '1',
     room: '',
     name: '',
     email: '',
     phone: '',
+    address: '',
+    govId: '',
     notes: '',
   })
   const [submitted, setSubmitted] = useState(false)
+  const [rooms, setRooms] = useState([])
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    fetchRooms().then(setRooms).catch(() => {})
+  }, [])
 
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault()
-    const message = buildWhatsAppMessage(form)
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
-    window.open(url, '_blank', 'noopener,noreferrer')
-    setSubmitted(true)
+    setError('')
+
+    const room = rooms.find(r => r.slug === form.room)
+    if (!room) {
+      setError('Please select a room preference below.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await createBooking({
+        roomId: room.id,
+        guestName: form.name,
+        guestEmail: form.email,
+        guestPhone: form.phone,
+        guestAddress: form.address,
+        guestGovId: form.govId,
+        checkinDate: form.checkin,
+        checkinTime: form.checkinTime,
+        checkoutDate: form.checkout,
+        guestsCount: form.guests,
+        notes: form.notes,
+      })
+
+      setSubmitted(true)
+    } catch (err) {
+      setError(err.status === 409
+        ? 'Sorry, those dates just got booked for this room. Please pick different dates.'
+        : 'Something went wrong sending your booking. Please try again or contact us directly.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -112,20 +129,10 @@ export default function Booking() {
             {submitted ? (
               <div className="booking__success">
                 <div className="success-icon">🙏</div>
-                <h3>Message sent, {form.name}!</h3>
+                <h3>Thank you, {form.name}!</h3>
                 <p>
-                  Your booking details have been sent to us on WhatsApp.
-                  We'll confirm your stay shortly.
-                </p>
-                <p className="success-note">
-                  If WhatsApp didn't open,{' '}
-                  <a
-                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage(form))}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    tap here to send again
-                  </a>
+                  Your booking request has been received. We'll confirm your
+                  stay shortly by email.
                 </p>
                 <button className="btn-outline" onClick={() => setSubmitted(false)}>
                   New Request
@@ -160,6 +167,17 @@ export default function Booking() {
                   </div>
                 </div>
 
+                <div className="form-group">
+                  <label>Expected Check-in Time</label>
+                  <input
+                    type="time"
+                    name="checkinTime"
+                    value={form.checkinTime}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
                 <div className="form-row">
                   <div className="form-group">
                     <label>Number of Guests</label>
@@ -170,11 +188,12 @@ export default function Booking() {
                     </select>
                   </div>
                   <div className="form-group">
-                    <label>Preferred Room</label>
-                    <select name="room" value={form.room} onChange={handleChange}>
-                      <option value="">No preference</option>
-                      <option value="couple">The Couple Room – ₹2,000/night</option>
-                      <option value="family">The Family Room – ₹2,500/night</option>
+                    <label>Room</label>
+                    <select name="room" value={form.room} onChange={handleChange} required>
+                      <option value="">Select a room…</option>
+                      {rooms.map(r => (
+                        <option key={r.slug} value={r.slug}>{r.name} – {formatINR(r.pricePerNight)}/night</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -216,6 +235,30 @@ export default function Booking() {
                 </div>
 
                 <div className="form-group">
+                  <label>Your Address</label>
+                  <input
+                    type="text"
+                    name="address"
+                    value={form.address}
+                    onChange={handleChange}
+                    placeholder="Your home address"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Government ID Number</label>
+                  <input
+                    type="text"
+                    name="govId"
+                    value={form.govId}
+                    onChange={handleChange}
+                    placeholder="Aadhaar / Passport / Driving Licence number"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
                   <label>Anything we should know?</label>
                   <textarea
                     name="notes"
@@ -226,8 +269,10 @@ export default function Booking() {
                   />
                 </div>
 
-                <button type="submit" className="btn-primary booking__submit">
-                  Send Message →
+                {error && <p className="booking__error">{error}</p>}
+
+                <button type="submit" className="btn-primary booking__submit" disabled={submitting}>
+                  {submitting ? 'Sending…' : 'Send Message →'}
                 </button>
               </form>
             )}

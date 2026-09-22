@@ -164,6 +164,14 @@
   line-height: 1.6;
 }
 
+.modal__error {
+  background: #fbe4e0;
+  color: var(--terracotta, #b5603e);
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-top: -4px;
+}
+
 /* ── Submit ── */
 .modal__submit {
   width: 100%;
@@ -183,6 +191,11 @@
 
 .modal__submit:hover {
   background: var(--gold, #c9a96e);
+}
+
+.modal__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .modal__fine-print {
